@@ -1,30 +1,42 @@
 pipeline {
-    agent {
-        docker {
-            image 'maven:3.9.0'
-            args '-v /root/.m2:/root/.m2'
-        }
+    agent any
+
     }
+
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
-                sh 'mvn -B -DskipTests clean package'
+                git branch: 'main',
+                    url: 'https://github.com/Thang0012018/simple-java-maven-app.git'
             }
         }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
         stage('Test') {
             steps {
                 sh 'mvn test'
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'target/surefire-reports/*.xml'   // thu kết quả test
                 }
             }
         }
-        stage('Deliver') {
+
+        stage('Archive') {
             steps {
-                sh './jenkins/scripts/deliver.sh'
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
+    }
+
+    post {
+        success { echo 'Build thành công' }
+        failure { echo 'Build thất bại' }
     }
 }

@@ -37,4 +37,4 @@ pipeline {
         success { echo 'Build thành công' }
         failure { echo 'Build thất bại' }
     }
-}
+
